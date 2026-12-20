@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Night Walk — Never walk home unanswered</title>
+<style>
+  :root{
+    --bg:#0a0a0b; --surface:#121214; --surface2:#17171a; --line:#232327; --line2:#2e2e34;
+    --txt:#f2f2f3; --mut:#8e8e98; --dim:#5f5f68;
+    --acc:#7c5cff; --acc2:#4cc9f0; --ok:#3ddc97; --warn:#ff6b6b;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --r:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;font-size:16px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  img,svg{display:block}
+  ::selection{background:var(--acc);color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2)}
+  .muted{color:var(--mut)}
+
+  /* ---------- NAV ---------- */
+  nav{position:fixed;inset:0 0 auto 0;z-index:100;transition:background .5s var(--ease),border-color .5s var(--ease);border-bottom:1px solid transparent}
+  nav.scrolled{background:rgba(10,10,11,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-color:var(--line)}
+  .nav-in{max-width:1080px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;transition:padding .5s var(--ease)}
+  nav.scrolled .nav-in{padding:12px 24px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.02em;font-size:15.5px}
+  .brand svg{width:20px;height:20px;color:var(--acc)}
+  .nav-links{display:flex;gap:28px;font-size:13.5px;color:var(--mut)}
+  .nav-links a{position:relative;transition:color .3s}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:-4px;width:100%;height:1px;background:var(--acc);transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+  .nav-links a:hover{color:var(--txt)}
+  .nav-links a:hover::after{transform:scaleX(1);transform-origin:left}
+  .nav-cta{font-size:13.5px;font-weight:560;padding:9px 18px;border-radius:9px;background:var(--txt);color:#0a0a0b;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+  .nav-cta:hover{transform:translateY(-1.5px);box-shadow:0 8px 24px rgba(255,255,255,.14)}
+  @media(max-width:820px){.nav-links{display:none}}
+
+  /* ---------- REVEAL ---------- */
+  .rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .rv.on{opacity:1;transform:none}
+
+  /* ---------- HERO ---------- */
+  header{min-height:100svh;display:flex;align-items:center;padding:130px 0 90px;position:relative;overflow:hidden}
+  .grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 30%,transparent 75%);opacity:.55}
+  .glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(124,92,255,.16),transparent 65%);top:-140px;left:50%;transform:translateX(-50%);pointer-events:none}
+  .hero{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+  @media(max-width:900px){.hero{grid-template-columns:1fr;gap:52px}}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:99px;padding:7px 16px;font-size:12.5px;color:var(--mut);margin-bottom:28px;transition:border-color .3s}
+  .eyebrow:hover{border-color:var(--acc)}
+  .eyebrow b{color:var(--txt);font-weight:600}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:blink 2.2s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.25}}
+  h1{font-size:clamp(40px,6.4vw,68px);line-height:1.04;letter-spacing:-.035em;font-weight:720}
+  h1 em{font-style:normal;background:linear-gradient(100deg,var(--acc) 10%,var(--acc2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{color:var(--mut);font-size:17.5px;max-width:520px;margin:26px 0 36px;line-height:1.7}
+  .hero p.lead b{color:var(--txt);font-weight:560}
+  .btns{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:570;padding:14px 26px;border-radius:11px;transition:transform .4s var(--ease),box-shadow .4s var(--ease),background .3s,border-color .3s}
+  .btn svg{width:15px;height:15px}
+  .btn-p{background:var(--txt);color:#0a0a0b}
+  .btn-p:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(255,255,255,.16)}
+  .btn-g{border:1px solid var(--line2);color:var(--txt);background:transparent}
+  .btn-g:hover{border-color:var(--acc);transform:translateY(-2px);background:rgba(124,92,255,.07)}
+  .kpis{display:flex;gap:44px;margin-top:52px;flex-wrap:wrap}
+  .kpi b{display:block;font-size:26px;font-weight:700;letter-spacing:-.03em}
+  .kpi span{font-size:12.5px;color:var(--dim)}
+
+  /* phone — minimal */
+  .phone-col{display:flex;justify-content:center}
+  .phone{width:280px;border:1px solid var(--line2);border-radius:32px;background:var(--surface);padding:22px 18px;position:relative;box-shadow:0 40px 90px rgba(0,0,0,.55);animation:float 7s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-12px)}}
+  .phone .status{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:26px}
+  .alarm{border:1px solid var(--line2);border-radius:20px;background:var(--surface2);padding:30px 20px;text-align:center;position:relative;overflow:hidden}
+  .alarm::before{content:"";position:absolute;inset:0;background:radial-gradient(120px 70px at 50% 0%,rgba(124,92,255,.22),transparent 70%)}
+  .bell{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;background:var(--surface);position:relative;animation:ring 3s ease-in-out infinite;transform-origin:top center}
+  .bell svg{width:20px;height:20px;color:var(--acc)}
+  @keyframes ring{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(10deg)}80%{transform:rotate(-9deg)}85%{transform:rotate(6deg)}90%{transform:rotate(-4deg)}95%{transform:rotate(2deg)}}
+  .alarm h3{font-size:19px;letter-spacing:-.02em;position:relative}
+  .alarm .t{font-size:12.5px;color:var(--mut);margin-top:5px;position:relative}
+  .alarm .acts{display:flex;gap:9px;margin-top:20px;position:relative}
+  .alarm .acts span{flex:1;padding:11px 0;border-radius:10px;font-size:12.5px;font-weight:640;text-align:center;transition:transform .3s var(--ease)}
+  .alarm .acts .home{background:var(--ok);color:#06281a}
+  .alarm .acts .plus{border:1px solid var(--line2);color:var(--mut)}
+  .alarm .acts span:hover{transform:translateY(-1.5px)}
+  .callrow{display:flex;align-items:center;gap:10px;margin-top:16px;padding:13px 15px;border:1px solid var(--line2);border-radius:13px;font-size:12.5px;color:var(--mut);background:var(--surface)}
+  .callrow .live{width:7px;height:7px;border-radius:50%;background:var(--ok);position:relative;flex:none}
+  .callrow .live::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--ok);animation:halo 1.8s ease-out infinite}
+  @keyframes halo{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+  .callrow b{color:var(--txt);font-weight:570}
+
+  /* ---------- SECTION BASE ---------- */
+  section{padding:110px 0}
+  .sec-head{max-width:640px;margin-bottom:56px}
+  .sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+  h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.03em;font-weight:700;line-height:1.14;margin:14px 0 16px}
+  .sec-head p{color:var(--mut);font-size:16.5px}
+  .divider{height:1px;background:var(--line)}
+
+  /* problem */
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:820px){.cols2{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:34px;transition:transform .5s var(--ease),border-color .5s}
+  .card:hover{transform:translateY(-4px);border-color:var(--line2)}
+  .card .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:650;margin-bottom:14px}
+  .card.bad .lbl{color:var(--warn)}
+  .card.good .lbl{color:var(--ok)}
+  .card h3{font-size:19px;letter-spacing:-.02em;margin-bottom:10px;font-weight:640}
+  .card p{color:var(--mut);font-size:14.5px}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+  @media(max-width:920px){.steps{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:540px){.steps{grid-template-columns:1fr}}
+  .step{padding:30px 22px;border-right:1px solid var(--line);transition:background .4s}
+  .step:last-child{border-right:none}
+  .step:hover{background:var(--surface2)}
+  @media(max-width:920px){.step{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}}
+  .step .num{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--acc);margin-bottom:18px}
+  .step svg{width:20px;height:20px;color:var(--txt);margin-bottom:14px;stroke-width:1.5}
+  .step h4{font-size:14.5px;font-weight:640;letter-spacing:-.01em;margin-bottom:7px}
+  .step p{font-size:13px;color:var(--mut);line-height:1.6}
+
+  /* banner */
+  .banner{border:1px solid var(--line2);border-radius:20px;padding:56px 40px;text-align:center;background:var(--surface);position:relative;overflow:hidden}
+  .banner::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc),var(--acc2),transparent);background-size:200% 100%;animation:sweep 4s linear infinite}
+  @keyframes sweep{to{background-position:-200% 0}}
+  .banner h2{margin-top:0}
+  .banner p{color:var(--mut);max-width:600px;margin:0 auto;font-size:16px}
+  .banner p b{color:var(--txt);font-weight:570}
+
+  /* features */
+  .feats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media(max-width:960px){.feats{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:540px){.feats{grid-template-columns:1fr}}
+  .feat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px 22px;position:relative;transition:transform .5s var(--ease),border-color .5s}
+  .feat::after{content:"";position:absolute;inset:0;border-radius:var(--r);background:radial-gradient(200px 120px at var(--mx,50%) var(--my,0%),rgba(124,92,255,.13),transparent 70%);opacity:0;transition:opacity .5s;pointer-events:none}
+  .feat:hover{transform:translateY(-5px);border-color:var(--line2)}
+  .feat:hover::after{opacity:1}
+  .feat .ico{width:36px;height:36px;border:1px solid var(--line2);border-radius:10px;display:grid;place-items:center;margin-bottom:18px;background:var(--surface2);transition:border-color .4s}
+  .feat:hover .ico{border-color:var(--acc)}
+  .feat .ico svg{width:17px;height:17px;color:var(--acc);stroke-width:1.6}
+  .feat h4{font-size:14.5px;font-weight:640;margin-bottom:7px;letter-spacing:-.01em}
+  .feat p{font-size:13px;color:var(--mut);line-height:1.62}
+
+  /* architecture */
+  .flow{display:flex;align-items:stretch;justify-content:center;gap:10px;flex-wrap:wrap}
+  .node{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 16px;min-width:132px;text-align:center;transition:transform .45s var(--ease),border-color .45s}
+  .node:hover{transform:translateY(-4px);border-color:var(--acc)}
+  .node .k{font-size:14px;font-weight:640;letter-spacing:-.01em}
+  .node .v{font-size:11.5px;color:var(--dim);margin-top:4px}
+  .node.accent{border-color:rgba(124,92,255,.5);background:rgba(124,92,255,.06)}
+  .arrow{display:grid;place-items:center;color:var(--dim);font-size:14px;animation:push 1.8s ease-in-out infinite}
+  @keyframes push{50%{transform:translateX(4px);color:var(--acc)}}
+  @media(max-width:760px){.flow{flex-direction:column;align-items:center}.arrow{transform:rotate(90deg);animation:none}}
+  .stackrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:34px}
+  .chip{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:7px 14px;background:var(--surface);transition:.35s var(--ease)}
+  .chip:hover{color:var(--txt);border-color:var(--acc);transform:translateY(-2px)}
+
+  /* security list */
+  .secgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 44px}
+  @media(max-width:760px){.secgrid{grid-template-columns:1fr}}
+  .sitem{display:flex;gap:16px;padding:22px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .sitem svg{width:17px;height:17px;color:var(--ok);flex:none;margin-top:3px;stroke-width:2}
+  .sitem b{font-size:14.5px;font-weight:630;display:block;letter-spacing:-.01em}
+  .sitem span{font-size:13.5px;color:var(--mut)}
+
+  /* CTA */
+  .cta{text-align:center;border-top:1px solid var(--line);background:radial-gradient(600px 300px at 50% 100%,rgba(124,92,255,.12),transparent 70%)}
+  .cta .btns{justify-content:center;margin-top:30px}
+  .cta .fine{margin-top:40px;font-size:13px;color:var(--dim)}
+  .cta .fine b{color:var(--mut);font-weight:560}
+
+  footer{border-top:1px solid var(--line);padding:30px 0}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+  .foot .brand{font-size:13.5px;color:var(--mut)}
+  .foot .brand svg{width:15px;height:15px}
+  .foot a{transition:color .3s}
+  .foot a:hover{color:var(--txt)}
+
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      Night Walk
+    </a>
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#stack">Architecture</a>
+      <a href="#security">Security</a>
+    </div>
+    <a class="nav-cta" href="#demo">Watch demo</a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header id="top">
+  <div class="grid-bg"></div>
+  <div class="glow"></div>
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow rv"><span class="dot"></span> AWS Winter Hacks 2026 &nbsp;·&nbsp; <b>Solo build</b></div>
+      <h1 class="rv">Never walk home<br><em>unanswered.</em></h1>
+      <p class="lead rv">Stepping out of the office late or hopping in a cab? Start a timer in one tap. If you don't check in on time, <b>AWS calls your family or friends one by one</b> until someone answers. <b>Even if your phone dies at 1%.</b></p>
+      <div class="btns rv">
+        <a class="btn btn-p" href="#demo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Watch 3-min demo</a>
+        <a class="btn btn-g" href="https://github.com/lakshmivallabh25/NightWalk" target="_blank" id="gh1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 0 0-2 2v3m0 8v3a2 2 0 0 0 2 2h3m8-18h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3"/></svg> Source code</a>
+      </div>
+      <div class="kpis rv">
+        <div class="kpi"><b>30/45/60</b><span>minute trip presets</span></div>
+        <div class="kpi"><b>2 min</b><span>between contact calls</span></div>
+        <div class="kpi"><b>24h</b><span>auto-delete window</span></div>
+      </div>
+    </div>
+    <div class="phone-col rv">
+      <div class="phone">
+        <div class="status"><span>11:47</span><span>●●●</span></div>
+        <div class="alarm">
+          <div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+          <h3>Are you home?</h3>
+          <div class="t">Deadline passed · 11:47 PM IST</div>
+          <div class="acts"><span class="home">I’M HOME</span><span class="plus">+15 MIN</span></div>
+        </div>
+        <div class="callrow"><span class="live"></span><span>Escalation armed — calling <b>contact 1 of 3</b></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PROBLEM ================= -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="mono">The problem</div>
+      <h2>"Text me when you're home" doesn't actually work.</h2>
+      <p>We've all sent that text after dinner or a late shift. You forget to reply, your phone dies in the auto, or you lose signal in the lift—and nobody knows if you're actually safe.</p>
+    </div>
+    <div class="cols2">
+      <div class="card bad rv">
+        <div class="lbl">Today</div>
+        <h3>Silence looks like safety</h3>
+        <p>When someone forgets to text back, a dead battery and a real emergency look the exact same to everyone waiting at home. Most people just wait, hoping everything is fine.</p>
+      </div>
+      <div class="card good rv">
+        <div class="lbl">With Night Walk</div>
+        <h3>The cloud checks in for you</h3>
+        <p>If your 30-minute walk turns into silence, AWS steps in. It rings your phone, waits, and then calls your contacts with your last known spot—until someone taps "I've got this."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW ================= -->
+<section id="how" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <div class="mono">How it works</div>
+      <h2>Five simple steps. One tap to start.</h2>
+      <p>Built for real life—it stays completely out of your way until the minute you're late.</p>
+    </div>
+    <div class="steps rv">
+      <div class="step">
+        <div class="num">01</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        <h4>Set home once</h4><p>Add your home address and people you trust—like Mom, a roommate, or a close friend—just once.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11.5V5a2 2 0 1 1 4 0v6"/><path d="M13 11V9a2 2 0 1 1 4 0v2"/><path d="M17 11v-.5a2 2 0 1 1 4 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-2l-1.6-2.6A2 2 0 0 1 7.2 7.6L9 10"/></svg>
+        <h4>Start with one tap</h4><p>Leaving the metro or office? Tap 30, 45, or 60 minutes. No forms to fill out on the street.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
+        <h4>Full-screen alarm</h4><p>Still on the way when time is up? A loud alarm rings right over your lock screen so you can't miss it.</p>
+      </div>
+      <div class="step">
+        <div class="num">04</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.96A7 7 0 0 0 4.3 9.2 4.5 4.5 0 0 0 6 19z"/><path d="M12 12v4m0 0-2-2m2 2 2-2"/></svg>
+        <h4>Automatic cloud calls</h4><p>No answer? EventBridge triggers real phone calls and SMS every 2 minutes, working down your contact list.</p>
+      </div>
+      <div class="step">
+        <div class="num">05</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
+        <h4>Confirmed response</h4><p>Your roommate sees your last map pin and time, calls you to check, and taps "I'VE GOT THIS" to stop the alerts.</p>
+      </div>
+    </div>
+    <div style="height:44px"></div>
+    <div class="banner rv">
+      <div class="mono">The core idea</div>
+      <h2>Independent of your phone.</h2>
+      <p>Phone battery hits 0% in a cab? Lost signal underground? App force-closed? It doesn't matter. <b>AWS runs the countdown and places the calls from the cloud.</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <div class="mono">Features</div>
+      <h2>Built for real commutes. Zero clutter.</h2>
+      <p>No live maps draining your battery or social feeds you don't need. Just what works at midnight.</p>
+    </div>
+    <div class="feats">
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div><h4>One-tap trips</h4><p>Walking 30 mins? Taking a 45-min cab? Tap a preset and go. Plus a 1-min test mode to try it safely.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><h4>Lock-screen alarm</h4><p>Rings at full volume even if your phone is locked in your bag, using Android's exact-alarm API.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></div><h4>Real voice calls</h4><p>A sleeping roommate won't wake up for a WhatsApp ping. AWS places real Twilio phone calls until they pick up.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></div><h4>Expiring contact link</h4><p>Your contacts get a secure 256-bit link showing your last known street, map pin, and exact timestamp.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 11v2"/></svg></div><h4>Battery-friendly</h4><p>On 12% battery leaving work? Zero tracking off-trip. On-trip, it only pings every 3 minutes to save power.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></div><h4>Instant 112 access</h4><p>Need help right now? One tap dials 112 and shares your location—even when your mobile data is acting up.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div><h4>+15 &amp; Help now</h4><p>Stuck in traffic? Tap +15 minutes. Uncomfortable on a quiet street? Skip the wait and alert everyone instantly.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 15h10l1-15"/></svg></div><h4>Auto-deleting data</h4><p>Once you're home, your location history isn't stored forever. Everything wipes automatically 24 hours later.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARCHITECTURE ================= -->
+<section id="stack" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <div class="mono">Architecture</div>
+      <h2>Built on AWS — fully serverless.</h2>
+      <p>Your phone never has to stay alive to send help. The cloud keeps the schedule and makes the calls independently.</p>
+    </div>
+    <div class="flow rv">
+      <div class="node"><div class="k">Android</div><div class="v">Kotlin · Compose</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="k">API Gateway</div><div class="v">HTTP API</div></div>
+      <div class="arrow">→</div>
+      <div class="node accent"><div class="k">Lambda</div><div class="v">Python 3.12</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="k">DynamoDB</div><div class="v">TTL · token GSI</div></div>
+      <div class="arrow">→</div>
+      <div class="node accent"><div class="k">EventBridge</div><div class="v">Scheduler chain</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="k">Twilio</div><div class="v">voice + SMS</div></div>
+    </div>
+    <div class="stackrow rv">
+      <span class="chip">Amazon S3 — contact page</span>
+      <span class="chip">Amazon CloudWatch — logs</span>
+      <span class="chip">AWS IAM — least-privilege</span>
+      <span class="chip">AWS CLI — provisioning</span>
+      <span class="chip">boto3</span>
+      <span class="chip">Amazon EventBridge Scheduler</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECURITY ================= -->
+<section id="security">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="mono">Security &amp; privacy</div>
+      <h2>Built to protect your data.</h2>
+      <p>Sharing where you live shouldn't be risky. Here is how your data stays yours:</p>
+    </div>
+    <div class="secgrid rv">
+      <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg><div><b>No secrets in the app</b><span>Zero AWS keys sit in the APK or Git. Everything runs on locked-down, least-privilege IAM roles.</span></div></div>
+      <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg><div><b>Unguessable links</b><span>256-bit random tokens stop anyone from guessing your link, and they expire automatically after your trip.</span></div></div>
+      <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg><div><b>24-hour auto-delete</b><span>Just walked through your door? DynamoDB wipes your trip and location 24 hours after the deadline. No exceptions.</span></div></div>
+      <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg><div><b>On-trip location only</b><span>Sitting at your desk or asleep at home? Nothing is tracked. Off-trip means zero location collection.</span></div></div>
+      <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg><div><b>Consent-based contacts</b><span>You manually pick your contacts—like family or flatmates—and they know upfront. No phonebook scraping.</span></div></div>
+      <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg><div><b>Strict input checks</b><span>Every request is validated in Lambda, with phone numbers strictly locked to E.164 format.</span></div></div>
+      <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg><div><b>Honest scope</b><span>A check-in aid — not a guarantee of safety. 112 is always one tap away.</span></div></div>
+      <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg><div><b>Minimal footprint</b><span>Lightweight serverless architecture on AWS and Twilio—nothing runs when you aren't on a trip.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta" id="demo">
+  <div class="wrap rv">
+    <div class="mono">See it live</div>
+    <h2 style="max-width:640px;margin:14px auto 14px">Start a trip, miss the alarm, hear the real call.</h2>
+    <p class="muted" style="max-width:560px;margin:0 auto;font-size:16px">Watch a 3-minute walkthrough of the full escalation—recorded straight from the live deployment.</p>
+    <div class="btns">
+      <a class="btn btn-p" href="#" id="vid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Watch the demo video</a>
+      <a class="btn btn-g" href="https://github.com/lakshmivallabh25/NightWalk" target="_blank" id="gh2">View GitHub</a>
+    </div>
+    <div class="fine">Built solo by <b>Lakshmi Vallabh</b> · WeMakeDevs × AWS Winter Hacks 2026 · AI-assisted build, disclosed in the README.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg> Night Walk</a>
+    <div>Never walk home unanswered.</div>
+    <div><a href="#problem">Problem</a> · <a href="#how">How</a> · <a href="#stack">Architecture</a> · <a href="#security">Security</a></div>
+  </div>
+</footer>
+
+<script>
+  // nav condense on scroll
+  const nav=document.getElementById('nav');
+  const onScroll=()=>nav.classList.toggle('scrolled',scrollY>24);
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  // reveal on scroll (staggered)
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}
+  }),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%6)*.05+'s';io.observe(el)});
+
+  // subtle cursor glow on feature cards
+  document.querySelectorAll('.feat').forEach(c=>{
+    c.addEventListener('pointermove',e=>{
+      const r=c.getBoundingClientRect();
+      c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+      c.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+    });
+  });
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
